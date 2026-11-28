@@ -6,7 +6,9 @@ const utf8Decoder = new TextDecoder('utf-8', { fatal: true })
 function usesStandardUtf8(value: string): boolean {
   for (let index = 0; index < value.length; index++) {
     const code = value.charCodeAt(index)
-    if (code === 0 || (code >= 55296 && code <= 57343)) return false
+    if (code === 0 || (code >= 55296 && code <= 57343)) {
+      return false
+    }
   }
   return true
 }
@@ -33,18 +35,24 @@ function modifiedUtf8Bytes(value: string): number[] {
 export function prepareString(value: string): PreparedString {
   if (usesStandardUtf8(value)) {
     const byteLength = Buffer.byteLength(value, 'utf8')
-    if (byteLength > 65535) throw new Error('Encode Error: string too long')
+    if (byteLength > 65535) {
+      throw new Error('Encode Error: string too long')
+    }
     return { standard: true, byteLength }
   }
   const bytes = modifiedUtf8Bytes(value)
-  if (bytes.length > 65535) throw new Error('Encode Error: string too long')
+  if (bytes.length > 65535) {
+    throw new Error('Encode Error: string too long')
+  }
   return { standard: false, byteLength: bytes.length, bytes }
 }
 
 export function prepareNullable(
   value: string | null | undefined
 ): PreparedString | null {
-  if (value === undefined || value === null) return null
+  if (value === undefined || value === null) {
+    return null
+  }
   return prepareString(String(value))
 }
 
@@ -102,11 +110,17 @@ function hasModifiedSequences(
 ): boolean {
   for (let index = start; index < end; index++) {
     const byte = message[index] as number
-    if (byte < 128) continue
-    if (byte === 192 || byte === 193) return true
+    if (byte < 128) {
+      continue
+    }
+    if (byte === 192 || byte === 193) {
+      return true
+    }
     if (byte === 237) {
       const next = message[index + 1]
-      if (next !== undefined && next >= 160 && next <= 175) return true
+      if (next !== undefined && next >= 160 && next <= 175) {
+        return true
+      }
     }
   }
   return false
@@ -149,7 +163,9 @@ export function readUtf8(message: Buffer, cursor: { offset: number }): string {
       chars.push(String.fromCharCode(first))
     } else if ((first & 224) === 192) {
       const second = message[index + 1] as number
-      if ((second & 192) !== 128) throw new Error('Decode Error: malformed utf')
+      if ((second & 192) !== 128) {
+        throw new Error('Decode Error: malformed utf')
+      }
       chars.push(String.fromCharCode(((first & 31) << 6) | (second & 63)))
       index += 2
     } else if ((first & 240) === 224) {

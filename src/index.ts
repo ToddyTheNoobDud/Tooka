@@ -42,7 +42,8 @@ const tookaPhrases = [
 const italic = (text: string) => `\x1b[3m${text}\x1b[0m`
 
 const selectedPhrase =
-  tookaPhrases[Math.floor(Math.random() * tookaPhrases.length)] ?? 'justaddedthisbecausetypescriptannonysmetoomuch.'
+  tookaPhrases[Math.floor(Math.random() * tookaPhrases.length)] ??
+  'justaddedthisbecausetypescriptannonysmetoomuch.'
 const logo = `                                   
 ▄▄▄▄▄▄▄▄▄                          
 ▀▀▀███▀▀▀             ▄▄           
@@ -88,7 +89,9 @@ server.start()
 
 function handleErrors(error: Error, isExit: boolean, logger: pino.Logger) {
   logger.error(error)
-  if (isExit) process.exit(1)
+  if (isExit) {
+    process.exit(1)
+  }
 }
 
 function handleShutdown(server: WebSocketServer, force?: boolean) {

@@ -11,7 +11,9 @@ import type { ConfigProps } from '../types/config/configmanager.types'
 async function loadTomlConfig(
   path: string
 ): Promise<Partial<ConfigProps> | undefined> {
-  if (!(await Bun.file(path).exists())) return undefined
+  if (!(await Bun.file(path).exists())) {
+    return undefined
+  }
   try {
     const configModule = (await import(path)) as {
       default?: Partial<ConfigProps>

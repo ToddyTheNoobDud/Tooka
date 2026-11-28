@@ -33,7 +33,9 @@ async function scrapeClientId(
     const bundles: string[] = []
     for (const match of page.matchAll(/<script[^>]+src="([^"]+)"/g)) {
       const src = match[1]
-      if (src?.includes('a-v2.sndcdn.com')) bundles.push(src)
+      if (src?.includes('a-v2.sndcdn.com')) {
+        bundles.push(src)
+      }
     }
     const keys = await Promise.all(bundles.map(scrapeBundle))
     return keys.find((key) => key !== undefined)
@@ -44,7 +46,9 @@ async function scrapeClientId(
 }
 
 async function resolveClientId(context: SourceContext): Promise<string> {
-  if (resolvedClientId !== undefined) return resolvedClientId
+  if (resolvedClientId !== undefined) {
+    return resolvedClientId
+  }
   const configured = context.config.sources?.soundcloud?.clientId
   if (configured?.trim()) {
     resolvedClientId = configured
@@ -101,7 +105,9 @@ async function searchTracks(
   query: string,
   context: SourceContext
 ): Promise<LoadResult> {
-  if (!query.trim()) return { loadType: 'empty' }
+  if (!query.trim()) {
+    return { loadType: 'empty' }
+  }
   const params = new URLSearchParams({
     q: query,
     limit: '10',
@@ -125,20 +131,30 @@ async function searchTracks(
     return { loadType: 'error', message: 'SoundCloud search failed' }
   }
   const data = (await response.json()) as { collection?: unknown }
-  if (!Array.isArray(data.collection)) return { loadType: 'empty' }
+  if (!Array.isArray(data.collection)) {
+    return { loadType: 'empty' }
+  }
   const tracks: Track[] = []
   for (const item of data.collection) {
     const track = toTrack(item)
-    if (track) tracks.push(track)
+    if (track) {
+      tracks.push(track)
+    }
   }
-  if (tracks.length === 0) return { loadType: 'empty' }
+  if (tracks.length === 0) {
+    return { loadType: 'empty' }
+  }
   return { loadType: 'search', tracks }
 }
 
 function toTrack(item: unknown): Track | null {
-  if (!item || typeof item !== 'object') return null
+  if (!item || typeof item !== 'object') {
+    return null
+  }
   const raw = item as Partial<SoundcloudApiTrack>
-  if (raw.kind !== undefined && raw.kind !== 'track') return null
+  if (raw.kind !== undefined && raw.kind !== 'track') {
+    return null
+  }
   if (
     typeof raw.title !== 'string' ||
     typeof raw.duration !== 'number' ||

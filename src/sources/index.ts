@@ -22,7 +22,9 @@ export async function loadSources(context: SourceContext): Promise<void> {
 export function resolveSource(identifier: string): Source | undefined {
   const prefix = identifier.split(':')[0]
   for (const source of sources) {
-    if (!source.enabled) continue
+    if (!source.enabled) {
+      continue
+    }
     if (source.searchPrefix && prefix === source.searchPrefix) {
       return source
     }

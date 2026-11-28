@@ -57,7 +57,9 @@ export class WebSocketServer {
         const upgraded = upgradeServer.upgrade(request, {
           headers: { Iamtooka: 'true' }
         })
-        if (upgraded) return
+        if (upgraded) {
+          return
+        }
         return new Response('Not Found', { status: 404 })
       }
     })

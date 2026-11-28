@@ -60,7 +60,9 @@ export function encodeTrack(track: EncodeTrackInput): string {
   offset = writeLong(buffer, offset, track.length)
   offset = writePrepared(buffer, offset, identifier, track.identifier)
   buffer[offset++] = track.isStream ? 1 : 0
-  if (version >= 2) offset = writeNullable(buffer, offset, uri, track.uri)
+  if (version >= 2) {
+    offset = writeNullable(buffer, offset, uri, track.uri)
+  }
   if (version >= 3) {
     offset = writeNullable(buffer, offset, artworkUrl, track.artworkUrl)
     offset = writeNullable(buffer, offset, isrc, track.isrc)

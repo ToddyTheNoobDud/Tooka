@@ -2,15 +2,21 @@ import type { Track } from '../types/utils'
 import { readByte, readNullableText, readUtf8 } from './shared'
 
 export function decodeTrack(encoded: string): Track {
-  if (!encoded) throw new Error('Decode Error: input is empty')
+  if (!encoded) {
+    throw new Error('Decode Error: input is empty')
+  }
   const buffer = Buffer.from(encoded, 'base64')
-  if (buffer.length < 4) throw new Error('Decode Error: buffer too short')
+  if (buffer.length < 4) {
+    throw new Error('Decode Error: buffer too short')
+  }
   const messageSize = buffer.readInt32BE(0) & 0x3fffffff
   if (messageSize === 0 || buffer.length < 4 + messageSize) {
     throw new Error('Decode Error: truncated message')
   }
   const message = buffer.subarray(4, 4 + messageSize)
-  if (message.length < 8) throw new Error('Decode Error: truncated message')
+  if (message.length < 8) {
+    throw new Error('Decode Error: truncated message')
+  }
 
   const cursor = { offset: 0 }
   const version = readByte(message, cursor)

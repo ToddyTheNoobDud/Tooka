@@ -5,7 +5,7 @@ import type { InfoResponse } from '../types/endpoints/info.types'
 //
 
 // https://www.w3schools.com/js/js_temporal_instant.asp
-// 
+//
 // const instant = Temporal.Now.instant()
 // then for getting the epoch milliseconds: instant.epochMilliseconds
 // This replaces Date.now(), but since this api is too new, im not gonna implement it.

@@ -76,7 +76,9 @@ export async function load(): Promise<ConfigProps> {
   if (userConfig) {
     // now we will iterate over the userConfig and check for extra fields, missing fields, etc
 
-    const keys = Object.keys(defaultConfig).filter((key) => !(key in userConfig))
+    const keys = Object.keys(defaultConfig).filter(
+      (key) => !(key in userConfig)
+    )
     if (keys.length > 0) {
       console.log(
         `Found ${keys.length} missing field(s) in your config.toml: ${keys.join(', ')}`

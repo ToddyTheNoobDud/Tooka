@@ -24,28 +24,29 @@ const star = `⠀⠀⠀⢸⣦⡀⠀⠀⠀⠀⢀⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 
 // just some phrases from the anime/manga, why not.
 const tookaPhrases = [
-	'Shido is mine!',
-	'My name is Tooka. It’s the precious name you gave me.',
-	'Tooka. That’s my name. Isn’t it marvelous?',
-	'Shido is the one who saved me. Shido made my world possible.',
-	'No matter what happens, I’ll protect you, Shido.',
-	'I will not let you take him. Shido is the one who gave me a name. He is my world.',
-	'I want to eat kinako bread with Shido again.',
-	'You were there for me, you saved me... and showed me how nice this world is.',
-	'Even if I am a monster, Shido said I was beautiful.',
-	"This time, it's my turn to help you!",
-	'Shido belongs to me!',
-	'I don’t want to disappear...',
-	'Let’s go, Shido! There are still so many delicious things we haven’t eaten yet!'
+  'Shido is mine!',
+  'My name is Tooka. It’s the precious name you gave me.',
+  'Tooka. That’s my name. Isn’t it marvelous?',
+  'Shido is the one who saved me. Shido made my world possible.',
+  'No matter what happens, I’ll protect you, Shido.',
+  'I will not let you take him. Shido is the one who gave me a name. He is my world.',
+  'I want to eat kinako bread with Shido again.',
+  'You were there for me, you saved me... and showed me how nice this world is.',
+  'Even if I am a monster, Shido said I was beautiful.',
+  "This time, it's my turn to help you!",
+  'Shido belongs to me!',
+  'I don’t want to disappear...',
+  'Let’s go, Shido! There are still so many delicious things we haven’t eaten yet!'
 ]
 
 const italic = (text: string) => `\x1b[3m${text}\x1b[0m`
 
-const selectedPhrase = tookaPhrases[Math.floor(Math.random() * tookaPhrases.length)]
+const selectedPhrase =
+  tookaPhrases[Math.floor(Math.random() * tookaPhrases.length)] ?? 'justaddedthisbecausetypescriptannonysmetoomuch.'
 const logo = `                                   
 ▄▄▄▄▄▄▄▄▄                          
 ▀▀▀███▀▀▀             ▄▄           
-   ███    ▄███▄ ▄███▄ ██ ▄█▀  ▀▀█▄  ${italic(selectedPhrase!)}
+   ███    ▄███▄ ▄███▄ ██ ▄█▀  ▀▀█▄  ${italic(selectedPhrase)}
    ███    ██ ██ ██ ██ ████   ▄█▀██  Solo project by ToddyTheNoobDud
    ███    ▀███▀ ▀███▀ ██ ▀█▄ ▀█▄██  Much love :)
 
@@ -62,7 +63,6 @@ for (let index = 0; index < bannerHeight; index++) {
   bannerLines.push(`${left}    ${right}`)
 }
 console.log(bannerLines.join('\n'))
-
 
 import pino from 'pino'
 import { load } from './managers/configmanager.ts'

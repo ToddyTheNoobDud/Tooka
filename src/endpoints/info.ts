@@ -34,6 +34,7 @@ function buildJson(): InfoResponse {
 }
 
 export const infoEndpoint: Endpoint = {
+  name: 'info',
   path: '/v4/info',
   method: 'GET',
   description: 'Returns information about the server',

@@ -15,15 +15,12 @@ export class WebSocketServer {
     private readonly logger: pino.Logger
   ) {}
 
-  public start(): void {
+  public async start(): Promise<void> {
     const endpoints = new EndpointsManager(this.config, this.logger)
     const server: ReturnType<typeof Bun.serve> = Bun.serve<undefined>({
       port: this.config.server.port,
       hostname: this.config.server.host,
-      routes: {
-        '/': () => new Response('Hi'),
-        ...endpoints.buildRoutes()
-      },
+      routes: await endpoints.buildRoutes(),
       websocket: {
         message(ws, message) {
           console.log(message, ws)
@@ -38,12 +35,14 @@ export class WebSocketServer {
         if (!isUpgrade) {
           return new Response('Not Found', { status: 404 })
         }
+        
         if (
           request.headers.get('Authorization') !== this.config.server.password
         ) {
           this.logger.warn('Invalid authorization pass.')
           return new Response('Unauthorized', { status: 401 })
         }
+        
         if (
           !request.headers.get('User-Id') ||
           !request.headers.get('Client-Name')
@@ -54,15 +53,19 @@ export class WebSocketServer {
             { status: 401 }
           )
         }
+        
         const upgraded = upgradeServer.upgrade(request, {
           headers: { Iamtooka: 'true' }
         })
+        
         if (upgraded) {
           return
         }
+        
         return new Response('Not Found', { status: 404 })
       }
     })
+    
     this.logger.info(`WebSocket server started on port ${server.port}`)
     this.server = server
   }

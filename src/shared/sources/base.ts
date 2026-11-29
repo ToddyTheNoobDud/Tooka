@@ -7,13 +7,31 @@ export interface SourceContext {
   logger: pino.Logger
 }
 
-export interface Source {
-  name: string
-  enabled: boolean
-  supportsSearch: boolean
-  searchPrefix?: string
-  load(context: SourceContext): Promise<void>
-  loadTrack(identifier: string, context: SourceContext): Promise<LoadResult>
+/**
+ * Base contract for track sources.
+ *
+ * Sources live for the whole process, so they are classes: the context is
+ * injected once in the constructor and every method can use `this`.
+ *
+ * To add a source, create a class extending `Source` in `src/sources/`.
+ * `startSources` finds and loads every exported subclass automatically.
+ */
+export abstract class Source {
+  public enabled = true
+  public abstract readonly name: string
+  public abstract readonly supportsSearch: boolean
+  public readonly searchPrefix?: string
+
+  constructor(protected readonly context: SourceContext) {}
+
+  public abstract load(): Promise<void>
+
+  public abstract loadTrack(identifier: string): Promise<LoadResult>
+
+  /** Whether this source handles a plain identifier, such as a URL. */
+  public matches(_identifier: string): boolean {
+    return false
+  }
 }
 
 export type LoadResult =

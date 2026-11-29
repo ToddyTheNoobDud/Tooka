@@ -67,8 +67,8 @@ console.log(bannerLines.join('\n'))
 
 import pino from 'pino'
 import { load } from './managers/configmanager.ts'
+import { startSources } from './managers/sourceLoader.ts'
 import { WebSocketServer } from './server/websocket.ts'
-import { loadSources } from './sources/index.ts'
 
 const config = await load()
 
@@ -82,10 +82,10 @@ if (config.logging.enableLogging) {
   logger = pino({ level: 'silent' })
 }
 
-await loadSources({ config, logger })
+await startSources({ config, logger })
 
 const server = new WebSocketServer(config, logger)
-server.start()
+await server.start()
 
 function handleErrors(error: Error, isExit: boolean, logger: pino.Logger) {
   logger.error(error)

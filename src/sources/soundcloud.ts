@@ -1,4 +1,5 @@
 import { type LoadResult, Source } from '../shared/sources/base'
+import { makeRequest } from '../shared/utils';
 import { encodeTrack } from '../tracks/encoding'
 import type { Track, TrackInfo } from '../types/utils'
 
@@ -71,13 +72,12 @@ export class SoundcloudSource extends Source {
   private async scrapeClientId(): Promise<string | undefined> {
     try {
       const page = await (
-        await fetch('https://soundcloud.com', {
-          signal: AbortSignal.timeout(10000),
+        await makeRequest('https://soundcloud.com', {
           headers: {
             'User-Agent':
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.00'
           }
-        })
+        }, this.context)
       ).text()
 
       const bundles: string[] = []
@@ -122,7 +122,7 @@ export class SoundcloudSource extends Source {
 
     const params = new URLSearchParams({
       q: query,
-      limit: '10',
+      limit: String(this.context.config.sources.soundcloud.searchLimit) ?? '10',
       offset: '0',
       linked_partitioning: '0',
       client_id: await this.resolveClientId()

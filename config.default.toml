@@ -23,3 +23,7 @@ loadtracks = true # GET /v4/loadtracks
 [sources.soundcloud]
 enable = true # Set to false to disable the SoundCloud source
 clientId = "" # SoundCloud client id, if not set will be scraped.
+searchLimit = 10 # Search limit for searching tracks (10 = 10 results, 5 = 5 results etc)
+
+[fetching]
+abortSignalTimeout = 15000 # abortSignal timeout, self-explainable. 15s by default.

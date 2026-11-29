@@ -15,5 +15,8 @@ export interface ConfigProps {
   logging: { level: Level; enableLogging: boolean }
   config: { disableConfigCheck: boolean }
   endpoints: Record<string, boolean>
-  sources: { soundcloud: { enable: boolean; clientId?: string } }
+  sources: { 
+    soundcloud: { enable: boolean; clientId?: string; searchLimit: number }
+  }
+  fetching: { abortSignalTimeout: number }
 }

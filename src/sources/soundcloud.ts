@@ -1,5 +1,5 @@
 import { type LoadResult, Source } from '../shared/sources/base'
-import { makeRequest } from '../shared/utils';
+import { makeRequest } from '../shared/utils'
 import { encodeTrack } from '../tracks/encoding'
 import type { Track, TrackInfo } from '../types/utils'
 
@@ -72,12 +72,16 @@ export class SoundcloudSource extends Source {
   private async scrapeClientId(): Promise<string | undefined> {
     try {
       const page = await (
-        await makeRequest('https://soundcloud.com', {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.00'
-          }
-        }, this.context)
+        await makeRequest(
+          'https://soundcloud.com',
+          {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.00'
+            }
+          },
+          this.context
+        )
       ).text()
 
       const bundles: string[] = []
@@ -172,12 +176,12 @@ function toTrack(item: unknown): Track | null {
   if (!item || typeof item !== 'object') {
     return null
   }
-  
+
   const raw = item as Partial<SoundcloudApiTrack>
   if (raw.kind !== undefined && raw.kind !== 'track') {
     return null
   }
-  
+
   if (
     typeof raw.title !== 'string' ||
     typeof raw.duration !== 'number' ||
@@ -186,7 +190,7 @@ function toTrack(item: unknown): Track | null {
   ) {
     return null
   }
-  
+
   const info: TrackInfo = {
     identifier: raw.urn,
     author: raw.user?.username ?? 'Unknown Artist',
@@ -200,6 +204,6 @@ function toTrack(item: unknown): Track | null {
     position: 0,
     isSeekable: true
   }
-  
+
   return { encoded: encodeTrack(info), info, pluginInfo: {}, userData: {} }
 }

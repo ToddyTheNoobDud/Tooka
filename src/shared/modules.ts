@@ -13,11 +13,11 @@ export async function importModuleExports(
 ): Promise<unknown[]> {
   const files = await Array.fromAsync(new Bun.Glob('**/*.ts').scan(directory))
   const values: unknown[] = []
-  
+
   for (const file of files.sort()) {
     const module = await import(pathToFileURL(resolve(directory, file)).href)
     values.push(...Object.values(module))
   }
-  
+
   return values
 }

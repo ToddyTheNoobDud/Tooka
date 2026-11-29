@@ -35,14 +35,14 @@ export class WebSocketServer {
         if (!isUpgrade) {
           return new Response('Not Found', { status: 404 })
         }
-        
+
         if (
           request.headers.get('Authorization') !== this.config.server.password
         ) {
           this.logger.warn('Invalid authorization pass.')
           return new Response('Unauthorized', { status: 401 })
         }
-        
+
         if (
           !request.headers.get('User-Id') ||
           !request.headers.get('Client-Name')
@@ -53,19 +53,19 @@ export class WebSocketServer {
             { status: 401 }
           )
         }
-        
+
         const upgraded = upgradeServer.upgrade(request, {
           headers: { Iamtooka: 'true' }
         })
-        
+
         if (upgraded) {
           return
         }
-        
+
         return new Response('Not Found', { status: 404 })
       }
     })
-    
+
     this.logger.info(`WebSocket server started on port ${server.port}`)
     this.server = server
   }

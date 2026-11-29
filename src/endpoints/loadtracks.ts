@@ -11,12 +11,12 @@ export const loadTracksEndpoint: Endpoint = {
     if (!identifier) {
       return Response.json({ message: 'Missing identifier' }, { status: 400 })
     }
-    
+
     const source = resolveSource(identifier)
     if (!source) {
       return Response.json({ loadType: 'empty', data: {} })
     }
-    
+
     const result = await source.loadTrack(identifier)
     switch (result.loadType) {
       case 'empty':

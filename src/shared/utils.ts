@@ -1,8 +1,14 @@
-import type { SourceContext } from "./sources/base";
+import type { SourceContext } from './sources/base'
 
-export async function makeRequest(url: string, options: RequestInit, context: SourceContext): Promise<Response> {
+export async function makeRequest(
+  url: string,
+  options: RequestInit,
+  context: SourceContext
+): Promise<Response> {
   const response = await fetch(url, {
-    signal: AbortSignal.timeout(context.config.fetching.abortSignalTimeout ?? 15000),
+    signal: AbortSignal.timeout(
+      context.config.fetching.abortSignalTimeout ?? 15000
+    ),
     method: options.method ?? 'GET',
     ...options
   })
@@ -12,8 +18,10 @@ export async function makeRequest(url: string, options: RequestInit, context: So
   }
 
   if (!response.ok) {
-    context.logger.error(`fetching failed for url: ${url}, status: ${response.status}`)
+    context.logger.error(
+      `fetching failed for url: ${url}, status: ${response.status}`
+    )
   }
-  
+
   return response
 }

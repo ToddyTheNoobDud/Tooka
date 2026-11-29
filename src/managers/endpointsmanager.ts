@@ -31,29 +31,29 @@ export class EndpointsManager {
   public async buildRoutes(): Promise<Routes> {
     const routes: Routes = {}
     let registeredCount = 0
-    
+
     for (const value of await importModuleExports(endpointsDirectory)) {
       if (!isEndpoint(value)) {
         continue
       }
-      
+
       if (this.config.endpoints[value.name] === false) {
         this.logger.debug(`Endpoint "${value.name}" is disabled.`)
         continue
       }
-      
+
       const handlers = routes[value.path] ?? {}
       if (handlers[value.method] !== undefined) {
         throw new Error(`Duplicate endpoint: ${value.method} ${value.path}`)
       }
-      
+
       handlers[value.method] = (request) => this.handleWithAuth(value, request)
       routes[value.path] = handlers
       registeredCount++
     }
-    
+
     this.logger.debug(`Registered ${registeredCount} endpoint(s).`)
-    
+
     return routes
   }
 
@@ -67,23 +67,23 @@ export class EndpointsManager {
     ) {
       return new Response('Unauthorized', { status: 401 })
     }
-    
+
     const context: EndpointContext = {
       config: this.config,
       logger: this.logger
     }
-    
+
     try {
       const handle = await endpoint.handle(request, context)
       handle.headers.set('Iamtooka', 'true')
-      
+
       return handle
     } catch (error) {
       this.logger.error(
         { error, method: endpoint.method, path: endpoint.path },
         'Endpoint handler threw.'
       )
-      
+
       return Response.json({ error: 'Internal Server Error' }, { status: 500 })
     }
   }

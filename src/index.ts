@@ -7,6 +7,10 @@ if (!process.versions.bun) {
   throw new Error('Tooka is bun exlusive for now.')
 }
 
+if (Bun.semver.order(Bun.version, "1.4.0") < 0) {
+  throw new Error('tooka needs atleast bun 1.4.0 to run.')
+}
+
 const star = `⠀⠀⠀⢸⣦⡀⠀⠀⠀⠀⢀⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⢸⣏⠻⣶⣤⡶⢾⡿⠁⠀⢠⣄⡀⢀⣴⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⣀⣼⠷⠀⠀⠁⢀⣿⠃⠀⠀⢀⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀

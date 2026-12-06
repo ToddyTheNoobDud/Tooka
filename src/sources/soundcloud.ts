@@ -53,18 +53,30 @@ export class SoundcloudSource extends Source {
   }
 
   private async resolveClientId(): Promise<string> {
-    if (this.resolvedClientId !== undefined) {
-      return this.resolvedClientId
-    }
-
     const configured = this.context.config.sources.soundcloud.clientId
     if (configured?.trim()) {
       this.resolvedClientId = configured
+
       return this.resolvedClientId
+    }
+
+    const cached = this.context.cache.get('soundcloudClientId')
+
+    if (cached) {
+      this.context.logger.info('using cached soundcloud client id')
+      return cached
     }
 
     this.context.logger.warn('SoundCloud clientId is not set, scraping one.')
     this.resolvedClientId = (await this.scrapeClientId()) ?? ''
+
+    if (this.resolvedClientId !== '') {
+      this.context.cache.set(
+        'soundcloudClientId',
+        this.resolvedClientId,
+        6 * 60 * 60 * 1000
+      )
+    }
 
     return this.resolvedClientId
   }

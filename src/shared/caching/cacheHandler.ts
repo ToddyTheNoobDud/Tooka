@@ -1,11 +1,16 @@
 import { Database } from 'bun:sqlite'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import type { Logger } from 'pino'
+import type { ConfigProps } from '../../types/config/configmanager.types'
 
 export class CacheHandler {
   pragmas: Array<string>
+  logger: Logger
+  config: ConfigProps
+  database: Database | undefined
 
-  constructor() {
+  constructor(config: ConfigProps, logger: Logger) {
     /*
       Lol.
       - https://github.com/ToddyTheNoobDud/Kenium-Music/blob/main/src/utils/simpleDB.ts#L756
@@ -22,6 +27,10 @@ export class CacheHandler {
       'journal_size_limit = 5242880',
       'trusted_schema = OFF'
     ]
+
+    this.database = undefined
+    this.logger = logger
+    this.config = config
   }
 
   public async createDatabase() {
@@ -32,26 +41,74 @@ export class CacheHandler {
 
     const database = new Database(file)
 
+    this.logger.info(
+      `Database created/opened, size: ${Bun.file(file).size / 1024} kb`
+    )
+
     return database
   }
 
   public async startDatabase() {
-    const database = await this.createDatabase()
+    using cleanup = new DisposableStack()
+    const database = cleanup.use(await this.createDatabase())
 
     for (const pragma of this.pragmas) {
       database.run(`PRAGMA ${pragma}`)
     }
 
+    database
+      .transaction(() => {
+        database.run(`
+        CREATE TABLE IF NOT EXISTS cache (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          expires_at INTEGER
+        )
+      `)
+
+        const columns = database
+          .query<{ name: string }, []>('PRAGMA table_info(cache)')
+          .all()
+        if (!columns.some((column) => column.name === 'expires_at')) {
+          database.run('ALTER TABLE cache ADD COLUMN expires_at INTEGER')
+        }
+      })
+      .immediate()
+
     // shh
     database.prepare('PRAGMA optimize = 0x10002').run()
+
+    this.database = database
+    cleanup.move()
   }
 
-  /**
-   * Executes whatever querys you give, if something bad happens, dont get mad at tooka, :mad_face:
-   *
-   * @returns Statement
-   */
-  public executeQuery() {}
-}
+  public get(key: string): string | undefined {
+    if (!this.database) {
+      throw new Error('Cache database has not been started.')
+    }
 
-new CacheHandler().startDatabase()
+    return this.database
+      .query<{ value: string }, [string, number]>(`
+        SELECT value FROM cache
+        WHERE key = ? AND (expires_at IS NULL OR expires_at > ?)
+      `)
+      .get(key, Date.now())?.value
+  }
+
+  public set(key: string, value: string, ttlMs?: number): void {
+    if (!this.database) {
+      throw new Error('Cache database has not been started.')
+    }
+
+    const expiresAt = ttlMs === undefined ? null : Date.now() + ttlMs
+
+    this.database
+      .query(`
+        INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?)
+        ON CONFLICT (key) DO UPDATE SET
+          value = excluded.value,
+          expires_at = excluded.expires_at
+      `)
+      .run(key, value, expiresAt)
+  }
+}

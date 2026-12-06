@@ -7,7 +7,7 @@ if (!process.versions.bun) {
   throw new Error('Tooka is bun exlusive for now.')
 }
 
-if (Bun.semver.order(Bun.version, "1.4.0") < 0) {
+if (Bun.semver.order(Bun.version, '1.4.0') < 0) {
   throw new Error('tooka needs atleast bun 1.4.0 to run.')
 }
 
@@ -48,6 +48,7 @@ const italic = (text: string) => `\x1b[3m${text}\x1b[0m`
 const selectedPhrase =
   tookaPhrases[Math.floor(Math.random() * tookaPhrases.length)] ??
   'justaddedthisbecausetypescriptannonysmetoomuch.'
+
 const logo = `                                   
 ▄▄▄▄▄▄▄▄▄                          
 ▀▀▀███▀▀▀             ▄▄           
@@ -73,6 +74,7 @@ import pino from 'pino'
 import { load } from './managers/configmanager.ts'
 import { startSources } from './managers/sourceLoader.ts'
 import { WebSocketServer } from './server/websocket.ts'
+import { CacheHandler } from './shared/caching/cacheHandler.ts'
 
 const config = await load()
 
@@ -86,7 +88,10 @@ if (config.logging.enableLogging) {
   logger = pino({ level: 'silent' })
 }
 
-await startSources({ config, logger })
+const cache = new CacheHandler(config, logger)
+await cache.startDatabase()
+
+await startSources({ config, logger, cache })
 
 const server = new WebSocketServer(config, logger)
 await server.start()

@@ -1,10 +1,12 @@
 import type pino from 'pino'
 import type { ConfigProps } from '../../types/config/configmanager.types'
 import type { Track } from '../../types/utils'
+import type { CacheHandler } from '../caching/cacheHandler'
 
 export interface SourceContext {
   config: ConfigProps
   logger: pino.Logger
+  cache: CacheHandler
 }
 
 /**

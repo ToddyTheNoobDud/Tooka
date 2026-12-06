@@ -16,7 +16,7 @@ const sources: Source[] = []
  */
 export async function startSources(context: SourceContext): Promise<void> {
   for (const value of await importModuleExports(sourcesDirectory)) {
-    if (typeof value === 'function' && value.prototype instanceof Source) {
+    if (Object.prototype.isPrototypeOf.call(Source, value as object)) {
       sources.push(new (value as SourceConstructor)(context))
     }
   }

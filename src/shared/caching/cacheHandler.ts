@@ -4,6 +4,11 @@ import { resolve } from 'node:path'
 import type { Logger } from 'pino'
 import type { ConfigProps } from '../../types/config/configmanager.types'
 
+export interface CacheEntry {
+  value: string
+  expiresAt: number | null
+}
+
 export class CacheHandler {
   pragmas: Array<string>
   logger: Logger
@@ -83,19 +88,25 @@ export class CacheHandler {
   }
 
   public get(key: string): string | undefined {
+    return this.getEntry(key)?.value
+  }
+
+  public getEntry(key: string): CacheEntry | undefined {
     if (!this.database) {
       throw new Error('Cache database has not been started.')
     }
 
-    return this.database
-      .query<{ value: string }, [string, number]>(`
-        SELECT value FROM cache
+    const entry = this.database
+      .query<CacheEntry, [string, number]>(`
+        SELECT value, expires_at AS expiresAt FROM cache
         WHERE key = ? AND (expires_at IS NULL OR expires_at > ?)
       `)
-      .get(key, Date.now())?.value
+      .get(key, Date.now())
+
+    return entry ?? undefined
   }
 
-  public set(key: string, value: string, ttlMs?: number): void {
+  public set(key: string, value: string, ttlMs?: number): number | null {
     if (!this.database) {
       throw new Error('Cache database has not been started.')
     }
@@ -110,5 +121,7 @@ export class CacheHandler {
           expires_at = excluded.expires_at
       `)
       .run(key, value, expiresAt)
+
+    return expiresAt
   }
 }

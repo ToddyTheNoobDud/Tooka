@@ -1,9 +1,12 @@
+import type { CacheEntry } from '../shared/caching/cacheHandler'
 import { type LoadResult, Source } from '../shared/sources/base'
 import { makeRequest } from '../shared/utils'
 import { encodeTrack } from '../tracks/encoding'
 import type { Track, TrackInfo } from '../types/utils'
 
 const clientIdPattern = /client_id["':=\s]+["']?([A-Za-z0-9]{32})/
+const clientIdCacheKey = 'soundcloudClientId'
+const clientIdTtlMs = 6 * 60 * 60 * 1000
 
 interface SoundcloudApiTrack {
   kind?: string
@@ -22,7 +25,7 @@ export class SoundcloudSource extends Source {
   public readonly supportsSearch = true
   public override readonly searchPrefix = 'scsearch'
 
-  private resolvedClientId?: string
+  private cachedClientId?: CacheEntry
 
   public async load(): Promise<void> {
     this.enabled = this.context.config.sources.soundcloud.enable
@@ -55,30 +58,35 @@ export class SoundcloudSource extends Source {
   private async resolveClientId(): Promise<string> {
     const configured = this.context.config.sources.soundcloud.clientId
     if (configured?.trim()) {
-      this.resolvedClientId = configured
-
-      return this.resolvedClientId
+      return configured
     }
 
-    const cached = this.context.cache.get('soundcloudClientId')
+    const inMemory = this.cachedClientId
+    if (inMemory?.expiresAt != null && inMemory.expiresAt > Date.now()) {
+      return inMemory.value
+    }
 
-    if (cached) {
+    const cached = this.context.cache.getEntry(clientIdCacheKey)
+    if (cached?.value && cached.expiresAt !== null) {
+      this.cachedClientId = cached
       this.context.logger.info('using cached soundcloud client id')
-      return cached
+      return cached.value
     }
 
     this.context.logger.warn('SoundCloud clientId is not set, scraping one.')
-    this.resolvedClientId = (await this.scrapeClientId()) ?? ''
-
-    if (this.resolvedClientId !== '') {
-      this.context.cache.set(
-        'soundcloudClientId',
-        this.resolvedClientId,
-        6 * 60 * 60 * 1000
-      )
+    const clientId = await this.scrapeClientId()
+    if (!clientId) {
+      return ''
     }
 
-    return this.resolvedClientId
+    const expiresAt = this.context.cache.set(
+      clientIdCacheKey,
+      clientId,
+      clientIdTtlMs
+    )
+    this.cachedClientId = { value: clientId, expiresAt }
+
+    return clientId
   }
 
   private async scrapeClientId(): Promise<string | undefined> {
@@ -86,13 +94,13 @@ export class SoundcloudSource extends Source {
       const page = await (
         await makeRequest(
           'https://soundcloud.com',
+          this.context,
           {
             headers: {
               'User-Agent':
                 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:155.0) Gecko/20100101 Firefox/155.00'
             }
           },
-          this.context
         )
       ).text()
 
@@ -122,7 +130,10 @@ export class SoundcloudSource extends Source {
   private async scrapeBundle(src: string): Promise<string | undefined> {
     try {
       const bundle = await (
-        await fetch(src, { signal: AbortSignal.timeout(10000) })
+        await makeRequest(
+          src,
+          this.context
+        )
       ).text()
 
       return bundle.match(clientIdPattern)?.[1]
@@ -146,9 +157,10 @@ export class SoundcloudSource extends Source {
 
     let response: Response
     try {
-      response = await fetch(`https://api-v2.soundcloud.com/search?${params}`, {
-        signal: AbortSignal.timeout(10000)
-      })
+      response = await makeRequest(
+        `https://api-v2.soundcloud.com/search?${params}`,
+        this.context
+      )
     } catch (error) {
       this.context.logger.warn({ error }, 'SoundCloud search request failed.')
 

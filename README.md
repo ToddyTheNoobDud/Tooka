@@ -19,6 +19,8 @@ This project is focused on personal use, so i may just do specific stuff for mys
 
 Lavalink v4 api compatibility will be supported (i will try atleast to), so you don't need to work a lot "migrating" to tooka.
 
+Dont expect this to be stable tho, im using this as my Golang learning project :P
+
 ## Features
 
 - Music
@@ -43,3 +45,4 @@ Lavalink v4 api compatibility will be supported (i will try atleast to), so you 
 ## Sources
 
 none yet, yay!
+Well, you can use your thoughts to play some music !
